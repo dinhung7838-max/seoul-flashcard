@@ -311,9 +311,9 @@
          </div>`;
 
     return `
-      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden text-slate-800 dark:text-slate-100">
+      <div class="seoul-pro-paywall bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden text-slate-800 dark:text-slate-100">
         <!-- Header -->
-        <div class="px-5 sm:px-6 pt-5 pb-4 bg-gradient-to-br from-amber-50/90 via-white to-rose-50/60 dark:from-slate-800 dark:via-slate-900 dark:to-slate-900 border-b border-slate-200/80 dark:border-slate-800">
+        <div class="seoul-pro-paywall-head px-5 sm:px-6 pt-5 pb-4 bg-gradient-to-br from-amber-50/90 via-white to-rose-50/60 dark:from-slate-800 dark:via-slate-900 dark:to-slate-900 border-b border-slate-200/80 dark:border-slate-800">
           <div class="flex items-start justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
@@ -346,7 +346,7 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
             <!-- Column 1: VietQR Chuyển khoản -->
-            <div class="rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 p-4 space-y-3">
+            <div class="seoul-pro-subcard rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                   Cách 1: Quét VietQR chuyển khoản
@@ -394,7 +394,7 @@
 
             <!-- Column 2: Nhập mã kích hoạt + Quyền lợi -->
             <div class="space-y-4">
-              <div class="rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 p-4 space-y-3">
+              <div class="seoul-pro-subcard rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 p-4 space-y-3">
                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                   Cách 2: Nhập mã kích hoạt Pro
                 </h3>
@@ -413,7 +413,7 @@
               </div>
 
               <!-- Quyền lợi Pro -->
-              <div class="rounded-2xl bg-white dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-2.5">
+              <div class="seoul-pro-subcard rounded-2xl bg-white dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 p-4 space-y-2.5">
                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Quyền lợi gói Pro trọn đời
                 </h4>
@@ -438,6 +438,64 @@
       </div>
     `;
   }
+
+  function injectProStyles() {
+    if (typeof document === 'undefined' || document.getElementById('seoulProThemeCss')) return;
+    const style = document.createElement('style');
+    style.id = 'seoulProThemeCss';
+    style.textContent = `
+      html.dark .seoul-pro-paywall {
+        background-color: #0F172A !important;
+        border-color: #334155 !important;
+        color: #F1F5F9 !important;
+      }
+      html.dark .seoul-pro-paywall-head {
+        background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%) !important;
+        border-color: #334155 !important;
+      }
+      html.dark .seoul-pro-subcard {
+        background-color: #1E293B !important;
+        border-color: #334155 !important;
+      }
+      html.dark .seoul-pro-paywall input {
+        background-color: #0F172A !important;
+        border-color: #475569 !important;
+        color: #F8FAFC !important;
+      }
+      html.dark .seoul-pro-paywall .qr-light-surface {
+        background-color: #FFFFFF !important;
+        border-color: #E2E8F0 !important;
+      }
+      html.dark .seoul-pro-paywall .bg-slate-900 {
+        background-color: #FBBF24 !important;
+        color: #0F172A !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function installLockedGuards() {
+    if (typeof window === 'undefined') return;
+    window.addEventListener('DOMContentLoaded', () => {
+      injectProStyles();
+      if (typeof window.setAppMode === 'function' && document.getElementById('appMain')) {
+        const origSetAppMode = window.setAppMode;
+        window.setAppMode = function (mode) {
+          const mainEl = document.getElementById('appMain');
+          if (mainEl && mainEl.classList.contains('hidden')) {
+            if (typeof window.showToast === 'function') {
+              window.showToast('Vui lòng đăng nhập tài khoản Pro để mở khóa quyển này');
+            }
+            return;
+          }
+          return origSetAppMode.call(this, mode);
+        };
+      }
+    });
+  }
+
+  injectProStyles();
+  installLockedGuards();
 
   global.SEOUL_PRO = {
     ADMIN_EMAIL,
