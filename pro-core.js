@@ -264,11 +264,7 @@
     const memo = buildTransferMemo(user);
     const qrUrl = buildVietQrUrl(p, user);
     const showStrike = Number(p.originalPrice || 0) > Number(p.price || 0);
-    const inputId = isModal ? 'proModalCodeInput' : 'proGateCodeInput';
-    const msgId = isModal ? 'proModalCodeMsg' : 'proGateCodeMsg';
-    const btnId = isModal ? 'proModalRedeemBtn' : 'proGateRedeemBtn';
     const recheckFn = opts.recheckFn || 'recheckProAccess()';
-    const redeemFn = opts.redeemFn || `handleProRedeem('${inputId}', '${msgId}', '${btnId}')`;
     const loginFn = opts.loginFn || 'signInWithGoogle()';
     const closeHtml = isModal
       ? `<button type="button" onclick="closeProUpgradeModal()" aria-label="Đóng cửa sổ"
@@ -349,7 +345,7 @@
             <div class="seoul-pro-subcard rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                  Cách 1: Quét VietQR chuyển khoản
+                  Quét mã VietQR để nâng cấp
                 </h3>
                 <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Không cần gửi bill</span>
               </div>
@@ -386,30 +382,32 @@
                   </button>
                 </div>
               </div>
-
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                Chỉ cần chuyển đúng <strong>${formatVnd(p.price)}</strong> với nội dung là <strong>Gmail đăng nhập web</strong>. Admin sẽ duyệt trực tiếp theo Gmail, sau đó bạn bấm <strong>Kiểm tra lại Pro</strong> hoặc tải lại trang là học được ngay.
-              </p>
             </div>
 
-            <!-- Column 2: Nhập mã kích hoạt + Quyền lợi -->
+            <!-- Column 2: Hướng dẫn 3 bước không cần nhắn tin + Quyền lợi -->
             <div class="space-y-4">
               <div class="seoul-pro-subcard rounded-2xl bg-slate-50/90 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700 p-4 space-y-3">
                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                  Cách 2: Nhập mã kích hoạt Pro
+                  Quy trình kích hoạt (Không cần nhắn tin)
                 </h3>
-                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Nếu bạn đã nhận được mã kích hoạt 1 lần từ tác giả, nhập vào đây để mở khóa tức thì:
-                </p>
-                <div class="flex gap-2">
-                  <input id="${inputId}" type="text" placeholder="Ví dụ: SNU-7K9P-4MX2" autocomplete="off"
-                    class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50" />
-                  <button id="${btnId}" type="button" onclick="${redeemFn}"
-                    class="shrink-0 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-300 text-white dark:text-slate-950 text-xs font-extrabold shadow-sm transition active:scale-95">
-                    Kích hoạt
-                  </button>
-                </div>
-                <div id="${msgId}" class="text-xs font-semibold hidden"></div>
+                <ol class="space-y-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <li class="flex items-start gap-2.5">
+                    <span class="shrink-0 w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 text-[11px] font-extrabold flex items-center justify-center">1</span>
+                    <span><strong>Đăng nhập Google</strong> bằng Gmail bạn muốn học trên web.</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="shrink-0 w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 text-[11px] font-extrabold flex items-center justify-center">2</span>
+                    <span>Chuyển khoản đúng <strong>${formatVnd(p.price)}</strong> với nội dung là <strong>đúng Gmail đó</strong> (không cần nhắn tin hay gửi ảnh bill).</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="shrink-0 w-5 h-5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 text-[11px] font-extrabold flex items-center justify-center">3</span>
+                    <span>Hệ thống đối chiếu theo Gmail và mở khóa trọn đời cho tài khoản của bạn. Sau khi chuyển khoản, bấm nút bên dưới để kiểm tra:</span>
+                  </li>
+                </ol>
+                <button type="button" onclick="${recheckFn}"
+                  class="w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-amber-400 hover:bg-slate-800 dark:hover:bg-amber-300 text-white dark:text-slate-950 text-xs font-extrabold shadow-sm transition active:scale-[0.98]">
+                  ↻ Tôi đã chuyển khoản — Kiểm tra mở khóa Pro
+                </button>
               </div>
 
               <!-- Quyền lợi Pro -->
@@ -491,6 +489,21 @@
           return origSetAppMode.call(this, mode);
         };
       }
+
+      // Tự động kiểm tra lại quyền Pro khi khách chuyển khoản xong và quay lại tab trình duyệt
+      let lastAutoRecheck = 0;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        const mainEl = document.getElementById('appMain');
+        const dlg = document.getElementById('proUpgradeModal');
+        const isLockedScreen = (mainEl && mainEl.classList.contains('hidden')) || (dlg && dlg.open);
+        if (!isLockedScreen || typeof window.recheckProAccess !== 'function') return;
+        const now = Date.now();
+        if (now - lastAutoRecheck > 8000) {
+          lastAutoRecheck = now;
+          window.recheckProAccess();
+        }
+      });
     });
   }
 

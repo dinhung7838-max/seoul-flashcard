@@ -54,7 +54,7 @@
             Trang quản trị Pro (Admin)
           </h1>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            Duyệt Gmail • Mã kích hoạt • Đổi giá Pro • Nạp dữ liệu 1B–4B
+            Duyệt Pro theo Gmail • Chỉnh giá Pro • Nạp dữ liệu 1B–4B
           </p>
         </div>
       </div>
@@ -93,7 +93,7 @@
     <section id="adminPanel" class="hidden space-y-6">
 
       <!-- Stats Cards -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
           <div class="text-[11px] font-bold uppercase text-slate-400">Học viên đã đăng nhập</div>
           <div id="statUsers" class="text-2xl font-black text-slate-900 dark:text-white mt-1">—</div>
@@ -101,10 +101,6 @@
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
           <div class="text-[11px] font-bold uppercase text-emerald-600 dark:text-emerald-400">Tài khoản Pro</div>
           <div id="statPro" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">—</div>
-        </div>
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
-          <div class="text-[11px] font-bold uppercase text-amber-600 dark:text-amber-400">Mã chưa dùng</div>
-          <div id="statCodesUnused" class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">—</div>
         </div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
           <div class="text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400">Quyển 1B–4B trên Cloud</div>
@@ -115,16 +111,13 @@
       <!-- Navigation Tabs -->
       <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
         <button id="tabBtnUsers" type="button" onclick="switchTab('users')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 dark:bg-white text-white dark:text-slate-900">
-          1. Duyệt Pro & Học viên
-        </button>
-        <button id="tabBtnCodes" type="button" onclick="switchTab('codes')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-          2. Mã kích hoạt 1 lần
+          1. Duyệt Pro theo Gmail
         </button>
         <button id="tabBtnPricing" type="button" onclick="switchTab('pricing')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-          3. Chỉnh giá Pro
+          2. Chỉnh giá Pro
         </button>
         <button id="tabBtnSeed" type="button" onclick="switchTab('seed')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-          4. Nạp dữ liệu 1B–4B
+          3. Nạp dữ liệu 1B–4B
         </button>
         <button type="button" onclick="refreshAllData()" class="ml-auto px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white transition">
           ↻ Làm mới
@@ -377,14 +370,14 @@
     }
 
     function switchTab(name) {
-      const tabs = ['users', 'codes', 'pricing', 'seed'];
+      const tabs = ['users', 'pricing', 'seed'];
       tabs.forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         const panel = document.getElementById('tab' + cap);
         const btn = document.getElementById('tabBtn' + cap);
         const active = t === name;
-        panel.classList.toggle('hidden', !active);
-        btn.className = active
+        if (panel) panel.classList.toggle('hidden', !active);
+        if (btn) btn.className = active
           ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-slate-900 dark:bg-white text-white dark:text-slate-900'
           : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
       });
@@ -460,7 +453,8 @@
         document.getElementById('statUsers').textContent = allUsers.length;
         const proCount = allUsers.filter(u => u.isPro).length;
         document.getElementById('statPro').textContent = proCount + (allWhitelist.length ? ` (+${allWhitelist.length} chờ)` : '');
-        document.getElementById('statCodesUnused').textContent = allCodes.filter(c => !c.used).length;
+        const unusedEl = document.getElementById('statCodesUnused');
+        if (unusedEl) unusedEl.textContent = allCodes.filter(c => !c.used).length;
         document.getElementById('statCourses').textContent = `${courseStatuses.filter(s => s.exists).length} / 7`;
 
         // Fill pricing form
